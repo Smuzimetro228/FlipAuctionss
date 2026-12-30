@@ -1,0 +1,31 @@
+name: Build JAR from ZIP
+
+on:
+  push:
+    branches: [ "main" ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Extract FlipAuctionss.zip
+        run: unzip -q FlipAuctionss.zip -d extracted_src
+
+      - name: Set up JDK
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Build with Maven
+        run: mvn -B -f extracted_src/FlipAuction/pom.xml package -DskipTests
+
+      - name: Upload JAR artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: FlipAuction-jar
+          path: extracted_src/FlipAuction/target/*.jar
